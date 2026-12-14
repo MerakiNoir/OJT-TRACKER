@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ruth's OJT Tracker</title>
+<style>
+:root{--bg:#f5f6f8;--card:#fff;--ink:#202431;--muted:#737b8c;--line:#e7e9ef;--accent:#5367d8;--soft:#eef0ff;--green:#16865b;--red:#c34d59}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,-apple-system,Segoe UI,sans-serif}
+header{background:#20263a;color:#fff;padding:26px 20px 30px} .wrap{max-width:1080px;margin:auto;padding:0 18px}
+.eyebrow{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:#b9c2e9;font-weight:700}
+h1{font-size:clamp(25px,4vw,36px);margin:5px 0}.sub{color:#d4d9e9;margin:0}
+main{padding:22px 0 50px}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:-3px}
+.card,.stat{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:17px;box-shadow:0 3px 12px #20263a08}
+.stat small{color:var(--muted);display:block}.stat strong{font-size:clamp(21px,3vw,29px);display:block;margin-top:5px;font-variant-numeric:tabular-nums}
+.progress{height:9px;background:#eceef4;border-radius:9px;overflow:hidden;margin-top:12px}.progress span{height:100%;display:block;background:var(--accent);width:0}
+.tabs{display:flex;gap:8px;overflow:auto;margin:22px 0 14px}.tab{border:1px solid var(--line);background:#fff;border-radius:999px;padding:9px 15px;white-space:nowrap;cursor:pointer;color:var(--muted);font-weight:650}.tab.active{background:var(--soft);color:var(--accent);border-color:#d8dcff}
+.panel{display:none}.panel.active{display:block}.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.card h2{font-size:18px;margin:0 0 12px}.muted{color:var(--muted);font-size:13px}
+label{display:block;font-size:13px;font-weight:650;margin:10px 0 5px}input,textarea,select{width:100%;border:1px solid #dfe2ea;border-radius:9px;padding:10px 11px;font:inherit;background:#fff;color:var(--ink)}textarea{min-height:125px;resize:vertical}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}.btn{border:0;border-radius:9px;background:var(--accent);color:white;padding:10px 15px;font-weight:700;cursor:pointer}.btn.secondary{background:#eef0f5;color:#333b4d}.btn.danger{background:#fff0f1;color:var(--red)}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:13px}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+.day{border:1px solid var(--line);border-radius:11px;padding:11px;margin:8px 0}.dayhead{display:flex;justify-content:space-between;gap:8px;align-items:center}.tag{font-size:11px;padding:3px 8px;border-radius:99px;background:#eef0f5;color:#596174}.tag.done{background:#e7f6ef;color:var(--green)}
+.monthgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}.weekday{text-align:center;color:var(--muted);font-size:11px;padding:5px}.datecell{min-height:66px;border:1px solid var(--line);border-radius:8px;padding:5px;font-size:12px;background:#fff}.datecell .num{font-weight:700}.datecell.duty{background:#f0f2ff;border-color:#dce0ff}.datecell.logged{background:#eaf7f0;border-color:#ccebdc}.datecell.off{background:#f1f2f5;color:#9aa0ac}.datecell small{display:block;font-size:10px;color:var(--muted)}
+.note-preview{white-space:pre-wrap;color:#42495a;font-size:13px;margin-top:7px}
+footer{color:var(--muted);font-size:12px;text-align:center;padding:24px 10px}
+
+:root[data-theme="mono"]{--bg:#f3f3f3;--card:#fff;--ink:#171717;--muted:#707070;--line:#dedede;--accent:#222;--soft:#ededed;--green:#28734f;--red:#a43c45}
+:root[data-theme="dark"]{--bg:#111318;--card:#1b1e25;--ink:#f1f2f5;--muted:#a5aab5;--line:#30343e;--accent:#d6d8df;--soft:#30343e;--green:#69c59a;--red:#ff8790}
+:root[data-theme="slate"]{--bg:#edf1f5;--card:#fff;--ink:#263344;--muted:#718096;--line:#dce3eb;--accent:#53677f;--soft:#e7edf4;--green:#27805e;--red:#bd5962}
+:root[data-theme="sage"]{--bg:#f0f3ee;--card:#fff;--ink:#29372e;--muted:#788579;--line:#dce5da;--accent:#627d68;--soft:#e7eee5;--green:#397b58;--red:#b65d5d}
+:root[data-theme="cream"]{--bg:#f7f2e9;--card:#fffdf8;--ink:#3d352c;--muted:#8a7d6d;--line:#e9dfd1;--accent:#987653;--soft:#f2e9dc;--green:#557b5b;--red:#b45d55}
+body,header,.card,.stat,.tab,input,textarea,select,.datecell{transition:background-color .18s ease,color .18s ease,border-color .18s ease}
+.theme-choices{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.theme-choice{display:flex;align-items:center;gap:7px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:7px 11px;font:inherit;font-size:12px;cursor:pointer}
+.theme-choice[aria-pressed="true"]{outline:2px solid var(--accent);outline-offset:1px}
+.swatch{width:13px;height:13px;border-radius:50%;border:1px solid #8885;display:inline-block}
+.theme-strip{margin-top:15px;padding:12px 14px;border:1px solid #ffffff30;border-radius:12px;background:#ffffff12}
+:root[data-theme="dark"] header{background:#08090c}
+
+@media(max-width:700px){.stats{grid-template-columns:1fr}.grid{grid-template-columns:1fr}.datecell{min-height:54px;padding:4px}.datecell small{font-size:9px}th:nth-child(3),td:nth-child(3){display:none}}
+</style>
+</head>
+<body>
+<header><div class="wrap"><div class="eyebrow">Personal OJT dashboard</div><h1>Ruth's OJT Tracker</h1><p class="sub">600-hour journey · attendance, OT, tasks & monthly calendar</p>
+<div class="theme-strip"><div class="eyebrow">Choose your look</div>
+<div class="theme-choices" id="themeChoices">
+<button class="theme-choice" data-theme-choice="mono"><span class="swatch" style="background:linear-gradient(90deg,#222 50%,#eee 50%)"></span>Monochrome</button>
+<button class="theme-choice" data-theme-choice="dark"><span class="swatch" style="background:#17191f"></span>Black / Dark</button>
+<button class="theme-choice" data-theme-choice="slate"><span class="swatch" style="background:#71849b"></span>Slate</button>
+<button class="theme-choice" data-theme-choice="sage"><span class="swatch" style="background:#829982"></span>Sage</button>
+<button class="theme-choice" data-theme-choice="cream"><span class="swatch" style="background:#c6a27d"></span>Warm Cream</button>
+</div></div></div></header>
+<main class="wrap">
+<section class="stats">
+ <div class="stat"><small>Credited hours</small><strong id="total">38h 11m</strong><div class="progress"><span id="bar"></span></div><small id="percent">6.4% of 600 hours</small></div>
+ <div class="stat"><small>Hours remaining</small><strong id="remaining">561h 49m</strong><small>Based on saved attendance</small></div>
+ <div class="stat"><small>Estimated finish</small><strong id="finish">—</strong><small id="finishnote">Assuming 10 credited hours per weekday</small></div>
+</section>
+<nav class="tabs">
+ <button class="tab active" data-tab="attendance">Attendance</button><button class="tab" data-tab="tasks">Task notepad</button><button class="tab" data-tab="calendar">Calendar</button><button class="tab" data-tab="settings">Settings</button>
+</nav>
+<section class="panel active" id="attendance">
+ <div class="card" style="margin-bottom:14px"><b>Current schedule note</b><p class="muted" style="margin:5px 0 0">Dec 15–18: 8:00 AM–5:00 PM (8 credited hours before OT, assuming a 1-hour lunch). Jan 4 schedule is not confirmed yet. Always log your actual time in/out.</p></div>
+ <div class="grid">
+  <div class="card">
+   <h2>Log a duty day</h2><p class="muted">Credited time = time rendered minus break, capped at regular hours + allowed OT.</p>
+   <label>Date</label><input type="date" id="date" value="2026-12-14">
+   <div class="row"><div><label>Time in</label><input type="time" id="in" value="07:00"></div><div><label>Time out</label><input type="time" id="out" value="18:00"></div></div>
+   <div class="row"><div><label>Uncredited break (minutes)</label><input type="number" id="break" value="60" min="0"></div><div><label>Task summary (optional)</label><input id="summary" placeholder="e.g. Re-imaging, testing"></div></div>
+   <p class="muted" id="preview">Estimated credit: 10h 00m</p>
+   <div class="actions"><button class="btn" id="save">Save attendance</button><button class="btn secondary" id="clearform">Clear</button></div>
+  </div>
+  <div class="card"><h2>Attendance records</h2><p class="muted">December entries are preloaded from the details you provided. Dec 14 uses 6:33 PM; either 6:33 or 6:38 earns the same capped credit.</p><div id="records"></div></div>
+ </div>
+</section>
+<section class="panel" id="tasks">
+ <div class="grid">
+  <div class="card"><h2>Mini task notepad</h2><p class="muted">Choose a date and list what you worked on. These notes stay in this browser on this device.</p>
+   <label>Report date</label><input type="date" id="taskdate" value="2026-12-14">
+   <label>Tasks performed</label><textarea id="tasktext" placeholder="MONDAY, DECEMBER 14, 2026&#10;&#10;TASK:&#10;- Re-imaging&#10;- Testing&#10;- Encoding"></textarea>
+   <div class="actions"><button class="btn" id="savetask">Save task notes</button><button class="btn secondary" id="loadtask">Load date</button></div>
+  </div>
+  <div class="card"><h2>Saved task reports</h2><div id="tasklist"></div><div class="actions"><button class="btn secondary" id="export">Export reports (.txt)</button></div></div>
+ </div>
+</section>
+<section class="panel" id="calendar">
+ <div class="card">
+  <div class="dayhead"><div><h2 id="monthtitle">December 2026</h2><p class="muted">Weekdays are planned duty days. Weekends and saved holidays are off.</p></div><div class="actions"><button class="btn secondary" id="prev">‹</button><button class="btn secondary" id="next">›</button></div></div>
+  <div class="monthgrid" id="monthgrid"></div>
+  <p class="muted">Tap a date to open its task note. Add holidays in Settings; holiday dates are excluded from projected completion.</p>
+ </div>
+</section>
+<section class="panel" id="settings">
+ <div class="grid">
+  <div class="card"><h2>OJT rules</h2>
+   <label>Required hours</label><input type="number" id="goal" value="600" min="1">
+   <div class="row"><div><label>Regular hours/day</label><input type="number" id="regular" value="8" min="1" step=".25"></div><div><label>Maximum OT/day</label><input type="number" id="ot" value="2" min="0" step=".25"></div></div>
+   <label>Default unpaid break (minutes)</label><input type="number" id="defaultbreak" value="60" min="0">
+   <label>Resume date</label><input type="date" id="start" value="2027-01-04">
+   <div class="actions"><button class="btn" id="savesettings">Save settings</button></div>
+  </div>
+  <div class="card"><h2>Holidays / no-duty dates</h2><p class="muted">Add any school/company holidays or absences. These dates won't count toward the future workday estimate.</p>
+   <label>Date</label><input type="date" id="holidaydate">
+   <label>Label</label><input id="holidaylabel" placeholder="e.g. Public holiday">
+   <div class="actions"><button class="btn" id="addholiday">Add no-duty date</button></div><div id="holidays"></div>
+  </div>
+ </div>
+ <div class="card" style="margin-top:14px"><h2>Data & privacy</h2><p class="muted">Your entries are stored locally in this browser using local storage. They are not automatically synced to another device. Export your records regularly as a backup.</p><div class="actions"><button class="btn secondary" id="backup">Download backup (.json)</button><button class="btn danger" id="reset">Reset all data</button></div></div>
+</section>
+<footer>Tip: use Export reports before submitting your OJT accomplishment report. Confirm with your coordinator whether lunch, OT and holiday rules match the official attendance policy.</footer>
+</main>
+<script>
+
+const savedTheme=localStorage.getItem('ruthOjtTheme')||'mono';
+document.documentElement.dataset.theme=savedTheme;
+function selectTheme(t){document.documentElement.dataset.theme=t;localStorage.setItem('ruthOjtTheme',t);document.querySelectorAll('[data-theme-choice]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.themeChoice===t)))}
+document.querySelectorAll('[data-theme-choice]').forEach(b=>b.addEventListener('click',()=>selectTheme(b.dataset.themeChoice)));
+selectTheme(savedTheme);
+
+const KEY='ruthOjtTrackerV1';
+const initial={
+ goal:600,regular:8,ot:2,defaultbreak:60,start:'2027-01-04',
+ attendance:[
+ {date:'2026-12-07',tin:'08:57',tout:'18:08',br:60,credit:491,summary:''},
+ {date:'2026-12-09',tin:'07:06',tout:'18:36',br:60,credit:600,summary:''},
+ {date:'2026-12-10',tin:'07:04',tout:'19:06',br:60,credit:600,summary:''},
+ {date:'2026-12-14',tin:'07:14',tout:'18:33',br:60,credit:600,summary:'Re-imaging; Testing'}
+ ],
+ tasks:{'2026-12-14':'MONDAY, DECEMBER 14, 2026\\n\\nTASK:\\n- Re-imaging\\n- Testing'},
+ holidays:{}
+};
+let data;try{data=JSON.parse(localStorage.getItem(KEY))||initial}catch(e){data=initial}
+if(!data.attendance)data=initial;
+const $=id=>document.getElementById(id);
+const mins=s=>{let [h,m]=s.split(':').map(Number);return h*60+m};
+const fmt=n=>{n=Math.max(0,Math.round(n));return `${Math.floor(n/60)}h ${String(n%60).padStart(2,'0')}m`};
+const dateFmt=s=>new Date(s+'T12:00:00').toLocaleDateString('en-PH',{month:'short',day:'numeric',year:'numeric'});
+function credit(tin,tout,br){let elapsed=mins(tout)-mins(tin);if(elapsed<0)elapsed+=1440;return Math.max(0,Math.min(elapsed-br,(Number(data.regular)+Number(data.ot))*60))}
+function save(){localStorage.setItem(KEY,JSON.stringify(data));render()}
+function total(){return data.attendance.reduce((a,x)=>a+Number(x.credit||0),0)}
+function estimate(){let rem=Math.max(0,Number(data.goal)*60-total()),d=new Date((data.start||'2027-01-04')+'T12:00:00');if(rem===0)return d;let guard=0;while(rem>0&&guard++<1500){let ds=d.toISOString().slice(0,10);if(d.getDay()!==0&&d.getDay()!==6&&!data.holidays[ds])rem-=Math.min(10*60,rem);if(rem>0)d.setDate(d.getDate()+1)}return d}
+function render(){
+ let t=total(),goal=Number(data.goal)*60,rem=Math.max(0,goal-t),p=Math.min(100,t/goal*100);
+ $('total').textContent=fmt(t);$('remaining').textContent=fmt(rem);$('bar').style.width=p+'%';$('percent').textContent=p.toFixed(1)+'% of '+data.goal+' hours';
+ let f=estimate();$('finish').textContent=rem===0?'Completed':f.toLocaleDateString('en-PH',{month:'short',day:'numeric',year:'numeric'});$('finishnote').textContent='Projection: 10 credited hours per weekday, excluding listed no-duty dates';
+ $('records').innerHTML=data.attendance.slice().sort((a,b)=>b.date.localeCompare(a.date)).map(x=>`<div class="day"><div class="dayhead"><b>${dateFmt(x.date)}</b><span class="tag done">${fmt(x.credit)}</span></div><div class="muted">${x.tin}–${x.tout} · ${x.br}m break ${x.summary?'· '+esc(x.summary):''}</div><div class="actions"><button class="btn secondary" onclick="editRecord('${x.date}')">Edit</button><button class="btn danger" onclick="deleteRecord('${x.date}')">Delete</button></div></div>`).join('')||'<p class="muted">No attendance records yet.</p>';
+ $('tasklist').innerHTML=Object.keys(data.tasks).sort().reverse().map(d=>`<div class="day"><div class="dayhead"><b>${dateFmt(d)}</b><button class="btn secondary" onclick="openTask('${d}')">Open</button></div><div class="note-preview">${esc(data.tasks[d])}</div></div>`).join('')||'<p class="muted">No saved notes yet.</p>';
+ $('holidays').innerHTML=Object.entries(data.holidays).sort().map(([d,l])=>`<div class="day dayhead"><span><b>${dateFmt(d)}</b><br><small>${esc(l)}</small></span><button class="btn danger" onclick="removeHoliday('${d}')">Remove</button></div>`).join('')||'<p class="muted">No extra no-duty dates added.</p>';
+ drawCalendar();
+}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+window.editRecord=d=>{let x=data.attendance.find(a=>a.date===d);if(!x)return;$('date').value=x.date;$('in').value=x.tin;$('out').value=x.tout;$('break').value=x.br;$('summary').value=x.summary||'';document.querySelector('[data-tab="attendance"]').click()};
+window.deleteRecord=d=>{if(confirm('Delete attendance for '+d+'?')){data.attendance=data.attendance.filter(x=>x.date!==d);save()}};
+window.openTask=d=>{$('taskdate').value=d;$('tasktext').value=data.tasks[d]||'';document.querySelector('[data-tab="tasks"]').click()};
+$('save').onclick=()=>{let d=$('date').value;if(!d||!$('in').value||!$('out').value)return alert('Please enter date, time in and time out.');let x={date:d,tin:$('in').value,tout:$('out').value,br:Number($('break').value)||0,credit:credit($('in').value,$('out').value,Number($('break').value)||0),summary:$('summary').value};data.attendance=data.attendance.filter(a=>a.date!==d);data.attendance.push(x);save()};
+$('clearform').onclick=()=>{$('in').value='07:00';$('out').value='16:00';$('break').value=data.defaultbreak;$('summary').value=''};
+function preview(){let v=credit($('in').value,$('out').value,Number($('break').value)||0);$('preview').textContent='Estimated credit: '+fmt(v)+' (daily cap '+(Number(data.regular)+Number(data.ot))+'h)'}
+['in','out','break'].forEach(id=>$(id).addEventListener('input',preview));
+$('savetask').onclick=()=>{let d=$('taskdate').value;if(!d)return alert('Choose a date.');data.tasks[d]=$('tasktext').value;save()};
+$('loadtask').onclick=()=>{$('tasktext').value=data.tasks[$('taskdate').value]||''};
+$('savesettings').onclick=()=>{data.goal=Number($('goal').value)||600;data.regular=Number($('regular').value)||8;data.ot=Number($('ot').value)||2;data.defaultbreak=Number($('defaultbreak').value)||0;data.start=$('start').value||'2027-01-04';$('break').value=data.defaultbreak;save();preview()};
+$('addholiday').onclick=()=>{let d=$('holidaydate').value;if(!d)return alert('Choose a date.');data.holidays[d]=$('holidaylabel').value||'No duty';save();$('holidaydate').value='';$('holidaylabel').value=''};
+window.removeHoliday=d=>{delete data.holidays[d];save()};
+let view=new Date('2026-12-01T12:00:00');
+function drawCalendar(){let y=view.getFullYear(),m=view.getMonth();$('monthtitle').textContent=view.toLocaleDateString('en-PH',{month:'long',year:'numeric'});let first=new Date(y,m,1).getDay(),n=new Date(y,m+1,0).getDate(),out=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].map(x=>`<div class="weekday">${x}</div>`).join('');for(let i=0;i<first;i++)out+='<div></div>';for(let d=1;d<=n;d++){let dt=new Date(y,m,d),ds=`${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`,weekend=dt.getDay()===0||dt.getDay()===6,holiday=data.holidays[ds],a=data.attendance.find(x=>x.date===ds),cls=a?'logged':(weekend||holiday?'off':'duty'),small=a?fmt(a.credit):holiday?'No duty':weekend?'Rest':'Duty';out+=`<div class="datecell ${cls}" onclick="openTask('${ds}')" style="cursor:pointer"><span class="num">${d}</span><small>${small}</small></div>`}$('monthgrid').innerHTML=out}
+$('prev').onclick=()=>{view.setMonth(view.getMonth()-1);drawCalendar()};$('next').onclick=()=>{view.setMonth(view.getMonth()+1);drawCalendar()};
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tab,.panel').forEach(x=>x.classList.remove('active'));b.classList.add('active');$(b.dataset.tab).classList.add('active')});
+$('export').onclick=()=>{let txt=Object.keys(data.tasks).sort().map(d=>data.tasks[d]).join('\\n\\n'+'='.repeat(35)+'\\n\\n');download('Ruth_OJT_Task_Reports.txt',txt)};
+$('backup').onclick=()=>download('Ruth_OJT_Backup.json',JSON.stringify(data,null,2));
+function download(name,content){let a=document.createElement('a'),url=URL.createObjectURL(new Blob([content],{type:'text/plain'}));a.href=url;a.download=name;a.click();URL.revokeObjectURL(url)}
+$('reset').onclick=()=>{if(confirm('Reset all attendance, task notes and settings? Download a backup first if you need one.')){data=JSON.parse(JSON.stringify(initial));save()}};
+function initSettings(){$('goal').value=data.goal;$('regular').value=data.regular;$('ot').value=data.ot;$('defaultbreak').value=data.defaultbreak;$('start').value=data.start;$('break').value=data.defaultbreak}
+initSettings();render();preview();
+</script>
+</body></html>
